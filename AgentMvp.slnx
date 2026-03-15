@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Agent.Core/Agent.Core.csproj" />
+  <Project Path="Agent.Desktop/Agent.Desktop.csproj" />
+  <Project Path="Agent.Infrastructure/Agent.Infrastructure.csproj" />
+</Solution>
