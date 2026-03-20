@@ -1,10 +1,11 @@
 using Agent.Core.Models;
-using Agent.Infrastructure.libs.Interfaces;
+using Agent.Infrastructure.Data;
+using Agent.Infrastructure.Libs.Interfaces;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 
-namespace Agent.Infrastructure.libs;
+namespace Agent.Infrastructure.Libs;
 
 public sealed class OpenAiAgentClient(HttpClient httpClient) : IOpenAiAgentClient
 {
@@ -12,19 +13,26 @@ public sealed class OpenAiAgentClient(HttpClient httpClient) : IOpenAiAgentClien
     {
         if (string.IsNullOrWhiteSpace(settings.ApiKey))
         {
-            return "OpenAI API key is not configured. Add it in the desktop UI settings and save.";
+            return Constants.ErrorApiKeyMissing;
         }
 
         using var request = BuildRequest(settings, userMessage);
-        using var response = await httpClient.SendAsync(request, cancellationToken);
+        using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         var payload = await response.Content.ReadAsStringAsync(cancellationToken);
 
         if (!response.IsSuccessStatusCode)
         {
-            return $"Request failed ({(int)response.StatusCode}): {payload}";
+            return string.Format(Constants.ErrorRequestFailedFormat, (int)response.StatusCode, payload);
         }
 
-        return ExtractResponseText(payload);
+        try
+        {
+            return ExtractResponseText(payload);
+        }
+        catch (JsonException)
+        {
+            return Constants.ErrorInvalidJsonResponse;
+        }
     }
 
     private HttpRequestMessage BuildRequest(AgentSettings settings, string userMessage)
@@ -36,18 +44,18 @@ public sealed class OpenAiAgentClient(HttpClient httpClient) : IOpenAiAgentClien
             {
                 new
                 {
-                    role = "system",
+                    role = Constants.RoleSystem,
                     content = new[]
                     {
-                        new { type = "input_text", text = settings.SystemPrompt }
+                        new { type = Constants.InputTypeText, text = settings.SystemPrompt }
                     }
                 },
                 new
                 {
-                    role = "user",
+                    role = Constants.RoleUser,
                     content = new[]
                     {
-                        new { type = "input_text", text = userMessage }
+                        new { type = Constants.InputTypeText, text = userMessage }
                     }
                 }
             }
@@ -55,10 +63,11 @@ public sealed class OpenAiAgentClient(HttpClient httpClient) : IOpenAiAgentClien
 
         var request = new HttpRequestMessage(HttpMethod.Post, settings.Endpoint)
         {
-            Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json")
+            Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, Constants.ContentTypeJson)
         };
 
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
+        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(Constants.ContentTypeJson));
         return request;
     }
 
@@ -90,6 +99,6 @@ public sealed class OpenAiAgentClient(HttpClient httpClient) : IOpenAiAgentClien
             }
         }
 
-        return "No text response was returned by the model.";
+        return Constants.ErrorNoTextResponse;
     }
 }

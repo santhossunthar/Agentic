@@ -3,114 +3,442 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
         mc:Ignorable="d"
-        Title="Agent MVP" Height="720" Width="1200" MinWidth="980" MinHeight="620">
-    <Grid Margin="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+        Title="Agent"
+        Height="760"
+        Width="1280"
+        MinWidth="760"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="#20242A"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <SolidColorBrush x:Key="ShellBrush" Color="#20242A" po:Freeze="False" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#2A3037" po:Freeze="False" />
+        <SolidColorBrush x:Key="PanelAltBrush" Color="#252A31" po:Freeze="False" />
+        <SolidColorBrush x:Key="BorderBrushSoft" Color="#3B434C" po:Freeze="False" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#ECF0F3" po:Freeze="False" />
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#B5BDC5" po:Freeze="False" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#FFDD00" po:Freeze="False" />
+        <SolidColorBrush x:Key="AccentDarkBrush" Color="#E5C700" po:Freeze="False" />
+        <SolidColorBrush x:Key="UserBubbleBrush" Color="#36404A" po:Freeze="False" />
+        <SolidColorBrush x:Key="AssistantBubbleBrush" Color="#2E353D" po:Freeze="False" />
+        <SolidColorBrush x:Key="SidebarBrush" Color="#262C33" po:Freeze="False" />
+        <SolidColorBrush x:Key="SidebarAltBrush" Color="#2F373F" po:Freeze="False" />
+        <SolidColorBrush x:Key="SidebarTextBrush" Color="#F0F4F7" po:Freeze="False" />
+        <SolidColorBrush x:Key="SidebarMutedTextBrush" Color="#9BA6B1" po:Freeze="False" />
+        <SolidColorBrush x:Key="SidebarItemHoverBrush" Color="#37414B" po:Freeze="False" />
+        <SolidColorBrush x:Key="SidebarItemSelectedBrush" Color="#465464" po:Freeze="False" />
+        <SolidColorBrush x:Key="SidebarBorderBrush" Color="#3B434C" po:Freeze="False" />
+        <SolidColorBrush x:Key="SidebarButtonHoverBrush" Color="#44505D" po:Freeze="False" />
+        <SolidColorBrush x:Key="SidebarItemSelectedBorderBrush" Color="#607384" po:Freeze="False" />
+        <SolidColorBrush x:Key="InputBackgroundBrush" Color="#303741" po:Freeze="False" />
+        <SolidColorBrush x:Key="InputBorderBrush" Color="#4A5561" po:Freeze="False" />
+        <SolidColorBrush x:Key="TopBarBrush" Color="#282D33" po:Freeze="False" />
+        <SolidColorBrush x:Key="FooterBrush" Color="#282D33" po:Freeze="False" />
+        <SolidColorBrush x:Key="WindowBorderBrush" Color="#3A4149" po:Freeze="False" />
+        <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#3A434D" po:Freeze="False" />
 
-        <TextBlock Grid.Row="0"
-                   Text="Desktop Assistant"
-                   FontSize="24"
-                   FontWeight="SemiBold"
-                   Margin="0,0,0,12" />
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Background" Value="{StaticResource InputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource PrimaryTextBrush}" />
+        </Style>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="360" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Background" Value="{StaticResource InputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+        </Style>
 
-            <Border Grid.Column="0" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="8" Padding="12">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <TextBlock Text="Configuration" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" />
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Background" Value="{StaticResource InputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+        </Style>
 
-                        <TextBlock Text="OpenAI API Key" FontWeight="SemiBold" />
-                        <PasswordBox x:Name="ApiKeyBox" Margin="0,6,0,12" />
+        <Style TargetType="Button" x:Key="FlatTitleBarButtonStyle">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource TitleBarButtonHoverBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
 
-                        <TextBlock Text="Model" FontWeight="SemiBold" />
-                        <TextBox x:Name="ModelTextBox" Margin="0,6,0,12" />
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentDarkBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#1D1D1D" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource AccentDarkBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
 
-                        <TextBlock Text="Endpoint" FontWeight="SemiBold" />
-                        <TextBox x:Name="EndpointTextBox" Margin="0,6,0,12" />
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Background" Value="{StaticResource PanelAltBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#333B44" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
 
-                        <TextBlock Text="System Prompt" FontWeight="SemiBold" />
-                        <TextBox x:Name="SystemPromptTextBox"
-                                 Margin="0,6,0,12"
-                                 AcceptsReturn="True"
-                                 TextWrapping="Wrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 MinHeight="150"
-                                 MaxHeight="260" />
+        <Style x:Key="SidebarButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource SidebarAltBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource SidebarBorderBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SidebarButtonHoverBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
 
-                        <WrapPanel>
-                            <Button x:Name="SaveSettingsButton" Width="130" Height="36" Margin="0,0,10,0" Content="Save Settings" Click="SaveSettingsButton_Click" />
-                            <Button x:Name="ReloadSettingsButton" Width="130" Height="36" Content="Reload" Click="ReloadSettingsButton_Click" />
-                        </WrapPanel>
+        <Style x:Key="SidebarListBoxStyle" TargetType="ListBox">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
+        </Style>
 
-                        <TextBlock Text="Settings are stored in your AppData profile for this user." Foreground="#57606A" Margin="0,10,0,0" TextWrapping="Wrap" />
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
+        <Style x:Key="SidebarListBoxItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder"
+                                CornerRadius="0"
+                                Background="Transparent"
+                                BorderThickness="1"
+                                BorderBrush="Transparent"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{StaticResource SidebarItemHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{StaticResource SidebarItemSelectedBrush}" />
+                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{StaticResource SidebarItemSelectedBorderBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
 
-            <Border Grid.Column="2" BorderBrush="#D0D7DE" BorderThickness="1" CornerRadius="8" Padding="12">
+    <Border BorderBrush="{StaticResource WindowBorderBrush}" BorderThickness="3" Background="{StaticResource ShellBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="28" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Background="{StaticResource TopBarBrush}"
+                    BorderBrush="{StaticResource BorderBrushSoft}"
+                    BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TopBar_MouseLeftButtonDown">
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
-                        <TextBlock DockPanel.Dock="Left" Text="Assistant" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <Button x:Name="ClearChatButton" DockPanel.Dock="Right" Width="100" Height="32" Content="Clear Chat" Click="ClearChatButton_Click" />
-                    </DockPanel>
+                    <Button x:Name="MenuToggleButton"
+                            Grid.Column="0"
+                            Width="42"
+                            Height="32"
+                            Margin="6,0,0,0"
+                            Visibility="Collapsed"
+                            Style="{StaticResource FlatTitleBarButtonStyle}"
+                            FontFamily="Segoe MDL2 Assets"
+                            Content="&#xE700;"
+                            Click="MenuToggleButton_Click" />
 
-                    <ListBox x:Name="MessagesList" Grid.Row="1" Margin="0,0,0,12">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Border Padding="10" Margin="0,0,0,8" CornerRadius="8" BorderBrush="#D0D7DE" BorderThickness="1">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Role}" FontWeight="Bold" />
-                                        <TextBlock Text="{Binding Content}" TextWrapping="Wrap" Margin="0,6,0,0" />
-                                        <TextBlock Text="{Binding Timestamp}" FontSize="11" Foreground="#6E7781" Margin="0,6,0,0" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Border Width="22" Height="22" Background="{StaticResource AccentBrush}" CornerRadius="2">
+                            <TextBlock x:Name="LogoText" Foreground="#1D1D1D" FontWeight="SemiBold" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="Agent Desktop" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" FontSize="13" />
+                    </StackPanel>
 
-                    <Grid Grid.Row="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBox x:Name="InputTextBox"
-                                 Grid.Column="0"
-                                 Height="44"
-                                 VerticalContentAlignment="Center"
-                                 FontSize="14"
-                                 Margin="0,0,12,0"
-                                 ToolTip="Type a command for your assistant"
-                                 KeyDown="InputTextBox_KeyDown" />
-
-                        <Button x:Name="SendButton"
-                                Grid.Column="1"
-                                Width="120"
-                                Height="44"
-                                Content="Send"
-                                Click="SendButton_Click" />
-                    </Grid>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="MinimizeWindowButton" Style="{StaticResource FlatTitleBarButtonStyle}" Content="&#xE921;" FontFamily="Segoe MDL2 Assets" Click="MinimizeWindowButton_Click" />
+                        <Button x:Name="MaximizeWindowButton" Style="{StaticResource FlatTitleBarButtonStyle}" Content="&#xE922;" FontFamily="Segoe MDL2 Assets" Click="MaximizeWindowButton_Click" />
+                        <Button x:Name="CloseWindowButton" Content="&#xE8BB;" FontFamily="Segoe MDL2 Assets" Click="CloseWindowButton_Click">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource FlatTitleBarButtonStyle}">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#C42B1C" />
+                                            <Setter Property="Foreground" Value="White" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
                 </Grid>
             </Border>
-        </Grid>
 
-        <TextBlock x:Name="StatusText" Grid.Row="2" Text="Ready" Margin="0,12,0,0" Foreground="#0969DA" />
-    </Grid>
+            <Grid Grid.Row="1" Margin="8">
+                <Grid x:Name="ChatWorkspaceGrid">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="ChatSidebarColumn" Width="280" />
+                        <ColumnDefinition x:Name="ChatSidebarGapColumn" Width="0" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="ChatSidebarBorder" Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource SidebarBorderBrush}" BorderThickness="1" Padding="10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Button x:Name="NewChatButton"
+                                    Grid.Row="0"
+                                    HorizontalAlignment="Stretch"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Content="+ New Chat"
+                                    Click="NewChatButton_Click" />
+
+                            <ListBox x:Name="ChatHistoryList"
+                                     Grid.Row="1"
+                                     Margin="0,8,0,8"
+                                     Style="{StaticResource SidebarListBoxStyle}"
+                                     ItemContainerStyle="{StaticResource SidebarListBoxItemStyle}"
+                                     SelectionChanged="ChatHistoryList_SelectionChanged"
+                                     DisplayMemberPath="Title" />
+
+                            <Button x:Name="OpenSettingsButton"
+                                    Grid.Row="2"
+                                    HorizontalAlignment="Stretch"
+                                    Style="{StaticResource SidebarButtonStyle}"
+                                    Content="Settings"
+                                    Click="OpenSettingsButton_Click" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" Padding="12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                <Button DockPanel.Dock="Right"
+                                        Width="90"
+                                        Height="30"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Content="Clear"
+                                        Click="ClearChatButton_Click" />
+                                <StackPanel>
+                                    <TextBlock x:Name="SelectedChatTitleText" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                                    <TextBlock Text="Chat with your assistant" FontSize="12" Foreground="{StaticResource MutedTextBrush}" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Border Grid.Row="1" Background="{StaticResource PanelAltBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" Padding="8" Margin="0,0,0,10">
+                                <ListBox x:Name="MessagesList" BorderThickness="0" Background="Transparent">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Margin" Value="0,0,0,6" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Padding="10" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{StaticResource AssistantBubbleBrush}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Role}" Value="user">
+                                                                <Setter Property="Background" Value="{StaticResource UserBubbleBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Role}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}" />
+                                                    <TextBlock Text="{Binding Content}" Margin="0,5,0,0" TextWrapping="Wrap" Foreground="{StaticResource PrimaryTextBrush}" />
+                                                    <TextBlock Text="{Binding Timestamp}" Margin="0,6,0,0" FontSize="11" Foreground="{StaticResource MutedTextBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Border>
+
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox x:Name="InputTextBox" Grid.Column="0" Height="40" ToolTip="Type your message" KeyDown="InputTextBox_KeyDown" />
+                                <Button x:Name="SendButton"
+                                        Grid.Column="2"
+                                        Width="110"
+                                        Height="40"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Content="Send"
+                                        Click="SendButton_Click" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid x:Name="SettingsWorkspaceGrid" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="SettingsSidebarColumn" Width="260" />
+                        <ColumnDefinition x:Name="SettingsSidebarGapColumn" Width="0" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="SettingsSidebarBorder" Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource SidebarBorderBrush}" BorderThickness="1" Padding="10">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="Settings" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource SidebarTextBrush}" Margin="2,0,0,10" />
+
+                            <ListBox x:Name="SettingsSectionList"
+                                     Grid.Row="1"
+                                     Style="{StaticResource SidebarListBoxStyle}"
+                                     ItemContainerStyle="{StaticResource SidebarListBoxItemStyle}"
+                                     SelectionChanged="SettingsSectionList_SelectionChanged">
+                                <ListBoxItem Content="Connection" Tag="Connection" />
+                                <ListBoxItem Content="Model" Tag="Model" />
+                                <ListBoxItem Content="Prompt" Tag="Prompt" />
+                                <ListBoxItem Content="Appearance" Tag="Appearance" />
+                            </ListBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" Padding="12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="SettingsTitleText" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                <Button Grid.Column="1"
+                                        x:Name="BackToChatButton"
+                                        Width="120"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Content="Back"
+                                        Click="BackToChatButton_Click" />
+                            </Grid>
+
+                            <Border Grid.Row="1" Background="{StaticResource PanelAltBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" Padding="12" Margin="0,0,0,10">
+                                <Grid>
+                                    <StackPanel x:Name="ConnectionSettingsPanel">
+                                        <TextBlock Text="OpenAI API Key" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                                        <PasswordBox x:Name="ApiKeyBox" Margin="0,6,0,14" />
+                                        <TextBlock Text="Endpoint" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                                        <TextBox x:Name="EndpointTextBox" Margin="0,6,0,0" />
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="ModelSettingsPanel" Visibility="Collapsed">
+                                        <TextBlock Text="Model" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                                        <TextBox x:Name="ModelTextBox" Margin="0,6,0,0" />
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="PromptSettingsPanel" Visibility="Collapsed">
+                                        <TextBlock Text="System Prompt" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                                        <TextBox x:Name="SystemPromptTextBox"
+                                                 Margin="0,6,0,0"
+                                                 Height="280"
+                                                 AcceptsReturn="True"
+                                                 VerticalContentAlignment="Top"
+                                                 TextWrapping="Wrap"
+                                                 VerticalScrollBarVisibility="Auto" />
+                                    </StackPanel>
+
+                                    <StackPanel x:Name="AppearanceSettingsPanel" Visibility="Collapsed">
+                                        <TextBlock Text="Theme" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
+                                        <ComboBox x:Name="ThemeModeComboBox" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <WrapPanel Grid.Row="2">
+                                <Button x:Name="SaveSettingsButton"
+                                        Width="130"
+                                        Margin="0,0,8,0"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Content="Save Settings"
+                                        Click="SaveSettingsButton_Click" />
+                                <Button x:Name="ReloadSettingsButton"
+                                        Width="110"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Content="Reload"
+                                        Click="ReloadSettingsButton_Click" />
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Border Grid.Row="2" Background="{StaticResource FooterBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0" Padding="10,4">
+                <TextBlock x:Name="StatusText" Text="Ready" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" FontSize="12" />
+            </Border>
+        </Grid>
+    </Border>
 </Window>

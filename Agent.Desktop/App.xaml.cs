@@ -2,8 +2,9 @@ using Agent.Core.Shared.Interfaces;
 using Agent.Core.Controllers;
 using Agent.Core.Repositories;
 using Agent.Core.Services;
-using Agent.Infrastructure.libs;
-using Agent.Infrastructure.libs.Interfaces;
+using Agent.Desktop.Data;
+using Agent.Infrastructure.Libs;
+using Agent.Infrastructure.Libs.Interfaces;
 using Agent.Infrastructure.Repositories;
 using Agent.Infrastructure.Repositories.Interfaces;
 using System.Net.Http;
@@ -26,12 +27,16 @@ public partial class App : Application
     {
         IDesktopSettingsRepository desktopSettingsRepository = new DesktopSettingsRepository();
         ISettingsRepository settingsRepository = desktopSettingsRepository;
-        ISettingsService settingsService = new SettingsService(settingsRepository);
+        IAgentSettingsValidator settingsValidator = new AgentSettingsValidator();
+        ISettingsService settingsService = new SettingsService(settingsRepository, settingsValidator);
 
-        HttpClient httpClient = new();
+        HttpClient httpClient = new()
+        {
+            Timeout = TimeSpan.FromSeconds(Constants.AgentClientTimeoutSeconds)
+        };
         IOpenAiAgentClient openAiAgentClient = new OpenAiAgentClient(httpClient);
         IAgentClient agentClient = openAiAgentClient;
-        IAssistantService assistantService = new AssistantService(agentClient);
+        IAssistantService assistantService = new AssistantService(agentClient, settingsValidator);
 
         IAssistantController assistantController = new AssistantController(settingsService, assistantService);
         return new MainWindow(assistantController);
