@@ -5,11 +5,35 @@ using System.Net.Http;
 
 namespace Agent.Core.Services;
 
-public sealed class AssistantService(IAgentClient agentClient, IAgentSettingsValidator settingsValidator) : IAssistantService
+public sealed class AssistantService(
+    IAgentClient agentClient,
+    IAgentSettingsValidator settingsValidator,
+    IAzureSocWorkflowService azureSocWorkflowService,
+    IConversationMemoryService conversationMemoryService) : IAssistantService
 {
-    public async Task<string> SendAsync(AgentSettings settings, string userMessage, CancellationToken cancellationToken = default)
+    public async Task<string> SendAsync(
+        AgentSettings settings,
+        string userMessage,
+        AssistantRequestContext? requestContext = null,
+        CancellationToken cancellationToken = default)
     {
         var normalized = settingsValidator.Normalize(settings);
+        var context = requestContext ?? AssistantRequestContext.Default;
+
+        if (azureSocWorkflowService.IsSocCommand(userMessage))
+        {
+            var socResponse = await azureSocWorkflowService.ExecuteAsync(userMessage, cancellationToken);
+            conversationMemoryService.RecordTurn(context, userMessage, socResponse);
+            return socResponse;
+        }
+
+        var agenticSocResponse = await azureSocWorkflowService.TryExecuteAgenticAsync(normalized, userMessage, cancellationToken);
+        if (!string.IsNullOrWhiteSpace(agenticSocResponse))
+        {
+            conversationMemoryService.RecordTurn(context, userMessage, agenticSocResponse);
+            return agenticSocResponse;
+        }
+
         var validationError = settingsValidator.ValidateForChat(normalized, userMessage);
         if (validationError is not null)
         {
@@ -18,7 +42,10 @@ public sealed class AssistantService(IAgentClient agentClient, IAgentSettingsVal
 
         try
         {
-            return await agentClient.SendAsync(normalized, userMessage.Trim(), cancellationToken);
+            var memoryAwarePrompt = conversationMemoryService.BuildPromptWithMemory(context, userMessage.Trim());
+            var response = await agentClient.SendAsync(normalized, memoryAwarePrompt, cancellationToken);
+            conversationMemoryService.RecordTurn(context, userMessage, response);
+            return response;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {

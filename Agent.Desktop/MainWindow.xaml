@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:behaviors="clr-namespace:Agent.Desktop.Behaviors"
         xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
         mc:Ignorable="d"
         Title="Agent"
@@ -37,6 +38,8 @@
         <SolidColorBrush x:Key="SidebarItemSelectedBorderBrush" Color="#607384" po:Freeze="False" />
         <SolidColorBrush x:Key="InputBackgroundBrush" Color="#303741" po:Freeze="False" />
         <SolidColorBrush x:Key="InputBorderBrush" Color="#4A5561" po:Freeze="False" />
+        <SolidColorBrush x:Key="ComboItemHoverBrush" Color="#3A434D" po:Freeze="False" />
+        <SolidColorBrush x:Key="ComboItemSelectedBrush" Color="#465464" po:Freeze="False" />
         <SolidColorBrush x:Key="TopBarBrush" Color="#282D33" po:Freeze="False" />
         <SolidColorBrush x:Key="FooterBrush" Color="#282D33" po:Freeze="False" />
         <SolidColorBrush x:Key="WindowBorderBrush" Color="#3A4149" po:Freeze="False" />
@@ -69,6 +72,21 @@
             <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+        </Style>
+
+        <Style x:Key="ThemedComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Background" Value="{StaticResource InputBackgroundBrush}" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="{StaticResource ComboItemHoverBrush}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource ComboItemSelectedBrush}" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style TargetType="Button" x:Key="FlatTitleBarButtonStyle">
@@ -114,6 +132,25 @@
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#333B44" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="MessageToolButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Background" Value="{StaticResource PanelAltBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SidebarItemHoverBrush}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -250,6 +287,8 @@
                                      Margin="0,8,0,8"
                                      Style="{StaticResource SidebarListBoxStyle}"
                                      ItemContainerStyle="{StaticResource SidebarListBoxItemStyle}"
+                                     ScrollViewer.CanContentScroll="False"
+                                     behaviors:SmoothScrollBehavior.IsEnabled="True"
                                      SelectionChanged="ChatHistoryList_SelectionChanged"
                                      DisplayMemberPath="Title" />
 
@@ -284,7 +323,11 @@
                             </DockPanel>
 
                             <Border Grid.Row="1" Background="{StaticResource PanelAltBrush}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" Padding="8" Margin="0,0,0,10">
-                                <ListBox x:Name="MessagesList" BorderThickness="0" Background="Transparent">
+                                <ListBox x:Name="MessagesList"
+                                         BorderThickness="0"
+                                         Background="Transparent"
+                                         ScrollViewer.CanContentScroll="False"
+                                         behaviors:SmoothScrollBehavior.IsEnabled="True">
                                     <ListBox.ItemContainerStyle>
                                         <Style TargetType="ListBoxItem">
                                             <Setter Property="Margin" Value="0,0,0,6" />
@@ -305,7 +348,39 @@
                                                     </Style>
                                                 </Border.Style>
                                                 <StackPanel>
-                                                    <TextBlock Text="{Binding Role}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedTextBrush}" />
+                                                    <DockPanel LastChildFill="False">
+                                                        <TextBlock DockPanel.Dock="Left"
+                                                                   Text="{Binding Role}"
+                                                                   FontSize="11"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource MutedTextBrush}"
+                                                                   VerticalAlignment="Center" />
+                                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                            <StackPanel.Style>
+                                                                <Style TargetType="StackPanel">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Role}" Value="assistant">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </StackPanel.Style>
+                                                            <Button Style="{StaticResource MessageToolButtonStyle}"
+                                                                    Content="&#xE8C8;"
+                                                                    ToolTip="Copy"
+                                                                    AutomationProperties.Name="Copy response"
+                                                                    Tag="{Binding}"
+                                                                    Click="CopyAssistantMessageButton_Click" />
+                                                            <Button Style="{StaticResource MessageToolButtonStyle}"
+                                                                    Margin="0"
+                                                                    Content="&#xE72C;"
+                                                                    ToolTip="Regenerate"
+                                                                    AutomationProperties.Name="Regenerate response"
+                                                                    Tag="{Binding}"
+                                                                    Click="RegenerateAssistantMessageButton_Click" />
+                                                        </StackPanel>
+                                                    </DockPanel>
                                                     <TextBlock Text="{Binding Content}" Margin="0,5,0,0" TextWrapping="Wrap" Foreground="{StaticResource PrimaryTextBrush}" />
                                                     <TextBlock Text="{Binding Timestamp}" Margin="0,6,0,0" FontSize="11" Foreground="{StaticResource MutedTextBrush}" />
                                                 </StackPanel>
@@ -413,7 +488,9 @@
 
                                     <StackPanel x:Name="AppearanceSettingsPanel" Visibility="Collapsed">
                                         <TextBlock Text="Theme" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" />
-                                        <ComboBox x:Name="ThemeModeComboBox" Margin="0,6,0,0" />
+                                        <ComboBox x:Name="ThemeModeComboBox"
+                                                  Margin="0,6,0,0"
+                                                  ItemContainerStyle="{StaticResource ThemedComboBoxItemStyle}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>

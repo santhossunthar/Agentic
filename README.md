@@ -44,6 +44,21 @@ Configuration is managed from the Desktop UI only.
   - System prompt
 - Click **Save Settings**.
 
+## Azure CLI SOC Commands (MVP)
+
+Use these commands in chat input to run read-only Azure CLI workflows:
+
+- `/soc help`
+- `/soc posture` (current account + subscriptions)
+- `/soc activity` (activity log for last 24h)
+- `/soc resources` (top resources snapshot)
+- `/soc defender-alerts` (Defender alerts table)
+
+Requirements:
+
+- Azure CLI installed (`az` on PATH)
+- Authenticated session (`az login`)
+
 Settings are stored per user at:
 
 `%APPDATA%\AgentMvp\settings.json`
@@ -51,6 +66,14 @@ Settings are stored per user at:
 ## Security Notes
 
 - API key is encrypted at rest using Windows DPAPI (CurrentUser scope).
+- SOC guardrails sanitize prompts and CLI outputs before LLM analysis:
+  - field allowlisting for structured logs
+  - redaction of secrets/tokens/headers
+  - tokenization for emails and IP addresses
+  - size/line clamping to prevent oversharing
+  - policy block for high-risk sensitive patterns
+- SOC security audit records are written at:
+  - `%APPDATA%\AgentMvp\audit\soc-security-audit.log`
 - `settings.json` is ignored in git via `.gitignore`.
 - Do not store secrets in source files.
 

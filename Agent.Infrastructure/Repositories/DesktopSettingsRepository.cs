@@ -10,6 +10,7 @@ namespace Agent.Infrastructure.Repositories;
 public sealed class DesktopSettingsRepository : IDesktopSettingsRepository
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly byte[] DpapiEntropy = Encoding.UTF8.GetBytes(Constants.DpapiEntropy);
     private string UserSettingsPath
         => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -32,6 +33,7 @@ public sealed class DesktopSettingsRepository : IDesktopSettingsRepository
 
         if (!string.IsNullOrWhiteSpace(payload.Agent.ApiKey))
         {
+            TryMigrateLegacyPlainTextApiKey(payload.Agent);
             return payload.Agent;
         }
 
@@ -41,6 +43,18 @@ public sealed class DesktopSettingsRepository : IDesktopSettingsRepository
         }
 
         return payload.Agent;
+    }
+
+    private void TryMigrateLegacyPlainTextApiKey(AgentSettings settings)
+    {
+        try
+        {
+            Save(settings);
+        }
+        catch
+        {
+            // Keep startup resilient: migration failures should not block app usage.
+        }
     }
 
     public void Save(AgentSettings settings)
@@ -75,17 +89,38 @@ public sealed class DesktopSettingsRepository : IDesktopSettingsRepository
             return null;
         }
 
-        var plainBytes = Encoding.UTF8.GetBytes(plainText);
-        var protectedBytes = ProtectedData.Protect(plainBytes, null, DataProtectionScope.CurrentUser);
-        return Convert.ToBase64String(protectedBytes);
+        byte[]? plainBytes = null;
+        byte[]? protectedBytes = null;
+
+        try
+        {
+            plainBytes = Encoding.UTF8.GetBytes(plainText);
+            protectedBytes = ProtectedData.Protect(plainBytes, DpapiEntropy, DataProtectionScope.CurrentUser);
+            return Convert.ToBase64String(protectedBytes);
+        }
+        finally
+        {
+            if (plainBytes is not null)
+            {
+                CryptographicOperations.ZeroMemory(plainBytes);
+            }
+
+            if (protectedBytes is not null)
+            {
+                CryptographicOperations.ZeroMemory(protectedBytes);
+            }
+        }
     }
 
     private static string? DecryptApiKey(string encryptedBase64)
     {
+        byte[]? protectedBytes = null;
+        byte[]? plainBytes = null;
+
         try
         {
-            var protectedBytes = Convert.FromBase64String(encryptedBase64);
-            var plainBytes = ProtectedData.Unprotect(protectedBytes, null, DataProtectionScope.CurrentUser);
+            protectedBytes = Convert.FromBase64String(encryptedBase64);
+            plainBytes = ProtectedData.Unprotect(protectedBytes, DpapiEntropy, DataProtectionScope.CurrentUser);
             return Encoding.UTF8.GetString(plainBytes);
         }
         catch (CryptographicException)
@@ -95,6 +130,18 @@ public sealed class DesktopSettingsRepository : IDesktopSettingsRepository
         catch (FormatException)
         {
             return null;
+        }
+        finally
+        {
+            if (protectedBytes is not null)
+            {
+                CryptographicOperations.ZeroMemory(protectedBytes);
+            }
+
+            if (plainBytes is not null)
+            {
+                CryptographicOperations.ZeroMemory(plainBytes);
+            }
         }
     }
 

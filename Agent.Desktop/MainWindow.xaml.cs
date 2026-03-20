@@ -132,7 +132,8 @@ public partial class MainWindow : Window
 
         try
         {
-            var response = await _assistantController.SendMessageAsync(_settings, input);
+            var context = BuildRequestContext();
+            var response = await _assistantController.SendMessageAsync(_settings, input, context);
             _activeChatSession.Messages.Add(new ChatMessage(Constants.RoleAssistant, response, DateTimeOffset.Now));
         }
         catch (Exception ex)
@@ -319,6 +320,84 @@ public partial class MainWindow : Window
         StatusText.Text = status;
     }
 
+    private void CopyAssistantMessageButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: ChatMessage message } ||
+            !string.Equals(message.Role, Constants.RoleAssistant, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        try
+        {
+            Clipboard.SetText(message.Content ?? string.Empty);
+            ToggleUi(isBusy: false, status: Constants.StatusResponseCopied);
+        }
+        catch (Exception ex)
+        {
+            ToggleUi(isBusy: false, status: $"{Constants.StatusCopyFailedPrefix}{ex.Message}");
+        }
+    }
+
+    private async void RegenerateAssistantMessageButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: ChatMessage message })
+        {
+            return;
+        }
+
+        await RegenerateAssistantMessageAsync(message);
+    }
+
+    private async Task RegenerateAssistantMessageAsync(ChatMessage assistantMessage)
+    {
+        if (_activeChatSession is null ||
+            !string.Equals(assistantMessage.Role, Constants.RoleAssistant, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var assistantIndex = _activeChatSession.Messages.IndexOf(assistantMessage);
+        if (assistantIndex <= 0)
+        {
+            ToggleUi(isBusy: false, status: Constants.StatusRegenerateNoPrompt);
+            return;
+        }
+
+        ChatMessage? promptMessage = null;
+        for (var i = assistantIndex - 1; i >= 0; i--)
+        {
+            var candidate = _activeChatSession.Messages[i];
+            if (string.Equals(candidate.Role, Constants.RoleUser, StringComparison.Ordinal))
+            {
+                promptMessage = candidate;
+                break;
+            }
+        }
+
+        if (promptMessage is null || string.IsNullOrWhiteSpace(promptMessage.Content))
+        {
+            ToggleUi(isBusy: false, status: Constants.StatusRegenerateNoPrompt);
+            return;
+        }
+
+        ToggleUi(isBusy: true, status: Constants.StatusRegenerating);
+
+        try
+        {
+            var context = BuildRequestContext();
+            var response = await _assistantController.SendMessageAsync(_settings, promptMessage.Content, context);
+            var regenerated = new ChatMessage(Constants.RoleAssistant, response, DateTimeOffset.Now);
+            _activeChatSession.Messages[assistantIndex] = regenerated;
+            ScrollToLatestMessage();
+            ToggleUi(isBusy: false, status: Constants.StatusResponseRegenerated);
+        }
+        catch (Exception ex)
+        {
+            ToggleUi(isBusy: false, status: $"{Constants.StatusRegenerateFailedPrefix}{ex.Message}");
+        }
+    }
+
     private void TopBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ClickCount == 2)
@@ -448,6 +527,8 @@ public partial class MainWindow : Window
         SetBrushColor("SidebarItemSelectedBorderBrush", "#7DA2CE");
         SetBrushColor("InputBackgroundBrush", "#FFFFFF");
         SetBrushColor("InputBorderBrush", "#B8B8B8");
+        SetBrushColor("ComboItemHoverBrush", "#EAF2FF");
+        SetBrushColor("ComboItemSelectedBrush", "#D9E9FB");
         SetBrushColor("TopBarBrush", "#F3F3F3");
         SetBrushColor("FooterBrush", "#F3F3F3");
         SetBrushColor("WindowBorderBrush", "#BDBDBD");
@@ -477,6 +558,8 @@ public partial class MainWindow : Window
         SetBrushColor("SidebarItemSelectedBorderBrush", "#3B6E99");
         SetBrushColor("InputBackgroundBrush", "#1E1E1E");
         SetBrushColor("InputBorderBrush", "#3F3F46");
+        SetBrushColor("ComboItemHoverBrush", "#3A3D41");
+        SetBrushColor("ComboItemSelectedBrush", "#264F78");
         SetBrushColor("TopBarBrush", "#2D2D30");
         SetBrushColor("FooterBrush", "#2D2D30");
         SetBrushColor("WindowBorderBrush", "#3F3F46");
@@ -622,7 +705,14 @@ public partial class MainWindow : Window
 
     private sealed class ChatSession(string title)
     {
+        public string Id { get; } = Guid.NewGuid().ToString("N");
         public string Title { get; set; } = title;
         public ObservableCollection<ChatMessage> Messages { get; } = new();
+    }
+
+    private AssistantRequestContext BuildRequestContext()
+    {
+        var sessionId = _activeChatSession?.Id ?? "default-session";
+        return new AssistantRequestContext(sessionId, Constants.LocalUserId);
     }
 }

@@ -15,8 +15,12 @@ public sealed class AssistantController(ISettingsService settingsService, IAssis
         settingsService.Save(settings);
     }
 
-    public Task<string> SendMessageAsync(AgentSettings settings, string message, CancellationToken cancellationToken = default)
+    public Task<string> SendMessageAsync(
+        AgentSettings settings,
+        string message,
+        AssistantRequestContext? requestContext = null,
+        CancellationToken cancellationToken = default)
     {
-        return assistantService.SendAsync(settings, message, cancellationToken);
+        return assistantService.SendAsync(settings, message, requestContext, cancellationToken);
     }
 }

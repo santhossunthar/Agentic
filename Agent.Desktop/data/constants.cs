@@ -13,6 +13,12 @@ public static class Constants
     public const string StatusReady = "Ready";
     public const string StatusThinking = "Thinking...";
     public const string StatusRequestFailed = "Request failed";
+    public const string StatusRegenerating = "Regenerating response...";
+    public const string StatusResponseRegenerated = "Response regenerated.";
+    public const string StatusRegenerateNoPrompt = "Cannot regenerate: no linked user prompt found.";
+    public const string StatusRegenerateFailedPrefix = "Regenerate failed: ";
+    public const string StatusResponseCopied = "Response copied to clipboard.";
+    public const string StatusCopyFailedPrefix = "Copy failed: ";
     public const string StatusSettingsSaved = "Settings saved.";
     public const string StatusSettingsReloaded = "Settings reloaded";
     public const string StatusSaveFailedPrefix = "Save failed: ";
@@ -27,6 +33,7 @@ public static class Constants
     public const string ThemeOptionLight = "Light";
     public const string ThemeOptionDark = "Dark";
     public const string ThemeLabel = "Theme";
+    public const string LocalUserId = "desktop-local-user";
 
     public const int AgentClientTimeoutSeconds = 60;
     public const int ChatTitlePreviewLength = 28;

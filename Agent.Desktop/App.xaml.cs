@@ -35,8 +35,23 @@ public partial class App : Application
             Timeout = TimeSpan.FromSeconds(Constants.AgentClientTimeoutSeconds)
         };
         IOpenAiAgentClient openAiAgentClient = new OpenAiAgentClient(httpClient);
+        IAzureCliClient azureCliClient = new AzureCliClient();
+        ILogSanitizationService logSanitizationService = new LogSanitizationService();
+        ISocSecurityPolicyService socSecurityPolicyService = new SocSecurityPolicyService();
+        IConversationMemoryService conversationMemoryService = new ConversationMemoryService();
+        IAuditTrailWriter auditTrailWriter = new LocalAuditTrailWriter();
         IAgentClient agentClient = openAiAgentClient;
-        IAssistantService assistantService = new AssistantService(agentClient, settingsValidator);
+        IAzureSocWorkflowService azureSocWorkflowService = new AzureSocWorkflowService(
+            azureCliClient,
+            agentClient,
+            logSanitizationService,
+            socSecurityPolicyService,
+            auditTrailWriter);
+        IAssistantService assistantService = new AssistantService(
+            agentClient,
+            settingsValidator,
+            azureSocWorkflowService,
+            conversationMemoryService);
 
         IAssistantController assistantController = new AssistantController(settingsService, assistantService);
         return new MainWindow(assistantController);

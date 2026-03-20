@@ -5,6 +5,9 @@ public static class Constants
     public const string SettingsSchemaVersion = "2";
     public const string SettingsFolderName = "AgentMvp";
     public const string SettingsFileName = "settings.json";
+    public const string DpapiEntropy = "AgentMvp:OpenAI:ApiKey:v1";
+    public const string AuditFolderName = "audit";
+    public const string SocAuditFileName = "soc-security-audit.log";
 
     public const string ContentTypeJson = "application/json";
     public const string RoleSystem = "system";
