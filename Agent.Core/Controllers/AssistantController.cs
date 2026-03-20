@@ -3,7 +3,10 @@ using Agent.Core.Services;
 
 namespace Agent.Core.Controllers;
 
-public sealed class AssistantController(ISettingsService settingsService, IAssistantService assistantService) : IAssistantController
+public sealed class AssistantController(
+    ISettingsService settingsService,
+    IAssistantService assistantService,
+    IChatHistoryService chatHistoryService) : IAssistantController
 {
     public AgentSettings LoadSettings()
     {
@@ -13,6 +16,16 @@ public sealed class AssistantController(ISettingsService settingsService, IAssis
     public void SaveSettings(AgentSettings settings)
     {
         settingsService.Save(settings);
+    }
+
+    public Task<IReadOnlyList<ChatSessionRecord>> LoadChatSessionsAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        return chatHistoryService.LoadByUserAsync(userId, cancellationToken);
+    }
+
+    public Task SaveChatSessionAsync(ChatSessionRecord session, CancellationToken cancellationToken = default)
+    {
+        return chatHistoryService.SaveAsync(session, cancellationToken);
     }
 
     public Task<string> SendMessageAsync(

@@ -39,13 +39,18 @@ public partial class MainWindow : Window
         LoadSettingsIntoForm();
         ApplyThemeFromSettings();
 
-        CreateNewChat();
         SwitchToChatWorkspace();
         UpdateMaximizeButtonGlyph();
         StateChanged += (_, _) => UpdateMaximizeButtonGlyph();
         SourceInitialized += MainWindow_SourceInitialized;
         SizeChanged += MainWindow_SizeChanged;
+        Loaded += MainWindow_Loaded;
         UpdateResponsiveLayout();
+    }
+
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        await LoadPersistedChatsAsync();
     }
 
     private void InitializeSettingsSections()
@@ -67,13 +72,52 @@ public partial class MainWindow : Window
         SettingsSectionList.SelectedIndex = 0;
     }
 
-    private void CreateNewChat()
+    private async Task LoadPersistedChatsAsync()
     {
-        var chat = new ChatSession($"{Constants.NewChatTitle} {_newChatCounter++}");
+        try
+        {
+            var sessions = await _assistantController.LoadChatSessionsAsync(Constants.LocalUserId);
+            _chatSessions.Clear();
+
+            foreach (var session in sessions.OrderByDescending(x => x.UpdatedAt))
+            {
+                _chatSessions.Add(new ChatSession(
+                    session.SessionId,
+                    session.Title,
+                    session.CreatedAt,
+                    session.UpdatedAt,
+                    session.Messages));
+            }
+
+            if (_chatSessions.Count == 0)
+            {
+                var created = CreateNewChat();
+                await PersistChatAsync(created);
+                return;
+            }
+
+            ChatHistoryList.SelectedIndex = 0;
+        }
+        catch (Exception ex)
+        {
+            ToggleUi(isBusy: false, status: $"{Constants.StatusLoadChatsFailedPrefix}{ex.Message}");
+            CreateNewChat();
+        }
+    }
+
+    private ChatSession CreateNewChat()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var chat = new ChatSession(
+            Guid.NewGuid().ToString("N"),
+            $"{Constants.NewChatTitle} {_newChatCounter++}",
+            now,
+            now);
         chat.Messages.Add(new ChatMessage(Constants.RoleAssistant, Constants.StartupMessage, DateTimeOffset.Now));
 
         _chatSessions.Insert(0, chat);
         ChatHistoryList.SelectedItem = chat;
+        return chat;
     }
 
     private void ChatHistoryList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -135,6 +179,8 @@ public partial class MainWindow : Window
             var context = BuildRequestContext();
             var response = await _assistantController.SendMessageAsync(_settings, input, context);
             _activeChatSession.Messages.Add(new ChatMessage(Constants.RoleAssistant, response, DateTimeOffset.Now));
+            _activeChatSession.UpdatedAt = DateTimeOffset.UtcNow;
+            await PersistChatAsync(_activeChatSession);
         }
         catch (Exception ex)
         {
@@ -156,6 +202,7 @@ public partial class MainWindow : Window
         }
 
         chat.Title = BuildChatTitle(input);
+        chat.UpdatedAt = DateTimeOffset.UtcNow;
         SelectedChatTitleText.Text = chat.Title;
         ChatHistoryList.Items.Refresh();
     }
@@ -183,7 +230,8 @@ public partial class MainWindow : Window
 
     private void NewChatButton_Click(object sender, RoutedEventArgs e)
     {
-        CreateNewChat();
+        var chat = CreateNewChat();
+        _ = PersistChatAsync(chat);
         ToggleUi(isBusy: false, status: Constants.StatusReady);
     }
 
@@ -196,7 +244,9 @@ public partial class MainWindow : Window
 
         _activeChatSession.Messages.Clear();
         _activeChatSession.Messages.Add(new ChatMessage(Constants.RoleAssistant, Constants.ChatClearedMessage, DateTimeOffset.Now));
+        _activeChatSession.UpdatedAt = DateTimeOffset.UtcNow;
         ScrollToLatestMessage();
+        _ = PersistChatAsync(_activeChatSession);
     }
 
     private void OpenSettingsButton_Click(object sender, RoutedEventArgs e)
@@ -389,6 +439,8 @@ public partial class MainWindow : Window
             var response = await _assistantController.SendMessageAsync(_settings, promptMessage.Content, context);
             var regenerated = new ChatMessage(Constants.RoleAssistant, response, DateTimeOffset.Now);
             _activeChatSession.Messages[assistantIndex] = regenerated;
+            _activeChatSession.UpdatedAt = DateTimeOffset.UtcNow;
+            await PersistChatAsync(_activeChatSession);
             ScrollToLatestMessage();
             ToggleUi(isBusy: false, status: Constants.StatusResponseRegenerated);
         }
@@ -703,16 +755,38 @@ public partial class MainWindow : Window
         public int Flags;
     }
 
-    private sealed class ChatSession(string title)
-    {
-        public string Id { get; } = Guid.NewGuid().ToString("N");
-        public string Title { get; set; } = title;
-        public ObservableCollection<ChatMessage> Messages { get; } = new();
-    }
-
     private AssistantRequestContext BuildRequestContext()
     {
         var sessionId = _activeChatSession?.Id ?? "default-session";
         return new AssistantRequestContext(sessionId, Constants.LocalUserId);
+    }
+
+    private async Task PersistChatAsync(ChatSession session)
+    {
+        var record = new ChatSessionRecord
+        {
+            SessionId = session.Id,
+            UserId = Constants.LocalUserId,
+            Title = session.Title,
+            CreatedAt = session.CreatedAt,
+            UpdatedAt = session.UpdatedAt == default ? DateTimeOffset.UtcNow : session.UpdatedAt,
+            Messages = session.Messages.ToList()
+        };
+
+        await _assistantController.SaveChatSessionAsync(record);
+    }
+
+    private sealed class ChatSession(
+        string id,
+        string title,
+        DateTimeOffset createdAt,
+        DateTimeOffset updatedAt,
+        IEnumerable<ChatMessage>? messages = null)
+    {
+        public string Id { get; } = id;
+        public string Title { get; set; } = title;
+        public DateTimeOffset CreatedAt { get; } = createdAt;
+        public DateTimeOffset UpdatedAt { get; set; } = updatedAt;
+        public ObservableCollection<ChatMessage> Messages { get; } = new(messages ?? []);
     }
 }

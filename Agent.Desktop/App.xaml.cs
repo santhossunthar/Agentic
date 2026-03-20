@@ -27,8 +27,10 @@ public partial class App : Application
     {
         IDesktopSettingsRepository desktopSettingsRepository = new DesktopSettingsRepository();
         ISettingsRepository settingsRepository = desktopSettingsRepository;
+        IChatHistoryRepository chatHistoryRepository = new ChatHistoryRepository();
         IAgentSettingsValidator settingsValidator = new AgentSettingsValidator();
         ISettingsService settingsService = new SettingsService(settingsRepository, settingsValidator);
+        IChatHistoryService chatHistoryService = new ChatHistoryService(chatHistoryRepository);
 
         HttpClient httpClient = new()
         {
@@ -53,7 +55,7 @@ public partial class App : Application
             azureSocWorkflowService,
             conversationMemoryService);
 
-        IAssistantController assistantController = new AssistantController(settingsService, assistantService);
+        IAssistantController assistantController = new AssistantController(settingsService, assistantService, chatHistoryService);
         return new MainWindow(assistantController);
     }
 }

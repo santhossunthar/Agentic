@@ -23,4 +23,8 @@
     <EmbeddedResource Remove="artifacts\**\*" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\migrations\db.sql" Link="migrations\db.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

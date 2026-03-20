@@ -63,6 +63,10 @@ Settings are stored per user at:
 
 `%APPDATA%\AgentMvp\settings.json`
 
+Chat history is persisted in SQLite at:
+
+`%APPDATA%\AgentMvp\agent.db`
+
 ## Security Notes
 
 - API key is encrypted at rest using Windows DPAPI (CurrentUser scope).

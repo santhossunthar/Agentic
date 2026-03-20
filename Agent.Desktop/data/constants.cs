@@ -19,6 +19,7 @@ public static class Constants
     public const string StatusRegenerateFailedPrefix = "Regenerate failed: ";
     public const string StatusResponseCopied = "Response copied to clipboard.";
     public const string StatusCopyFailedPrefix = "Copy failed: ";
+    public const string StatusLoadChatsFailedPrefix = "Load chats failed: ";
     public const string StatusSettingsSaved = "Settings saved.";
     public const string StatusSettingsReloaded = "Settings reloaded";
     public const string StatusSaveFailedPrefix = "Save failed: ";
